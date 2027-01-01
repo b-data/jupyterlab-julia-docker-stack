@@ -6,12 +6,12 @@ ARG CUDA_IMAGE_FLAVOR
 
 ARG NB_USER=jovyan
 ARG NB_UID=1000
-ARG JUPYTERHUB_VERSION=6.2.0
-ARG JUPYTERLAB_VERSION=4.6.7
+ARG JUPYTERHUB_VERSION=6.3.0
+ARG JUPYTERLAB_VERSION=4.7.0
 ARG CODE_BUILTIN_EXTENSIONS_DIR=/opt/code-server/lib/vscode/extensions
 ARG CODE_SERVER_VERSION=4.146.0
 ARG NEOVIM_VERSION=0.13.0
-ARG GIT_VERSION=2.56.1
+ARG GIT_VERSION=2.98.0
 ARG GIT_LFS_VERSION=3.8.1
 ARG PANDOC_VERSION=3.10
 
@@ -123,11 +123,15 @@ COPY --from=glfsi /usr/local /usr/local
 USER root
 
 RUN dpkgArch="$(dpkg --print-architecture)" \
-  ## Unminimise if the system has been minimised
-  && if [ $(command -v unminimize) ]; then \
-    yes | unminimize; \
-  fi \
   && apt-get update \
+  ## Unminimise if the system has been minimised
+  && if [ ! $(command -v unminimize) ]; then \
+    apt-get -y install --no-install-recommends unminimize; \
+  fi \
+  && sed -i "s/apt-get upgrade/#apt-get upgrade/g" "$(which unminimize)" \
+  && yes | unminimize \
+  && sed -i "s/#apt-get upgrade/apt-get upgrade/g" "$(which unminimize)" \
+  ## Base packages
   && apt-get -y install --no-install-recommends \
     bash-completion \
     build-essential \
